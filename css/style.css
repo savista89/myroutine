@@ -1,0 +1,54 @@
+:root {
+  --bg: #f6f8f2;
+  --card: #ffffff;
+  --ink: #2b3a30;
+  --muted: #7d8b81;
+  --line: #e4eadf;
+  --green: #8fd4a4;
+  --green-ink: #2f7a4b;
+  --yellow: #f4d77a;
+  --gray: #dfe4dc;
+  --danger: #d9776b;
+  --radius: 18px;
+  --tabbar-h: 58px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  /* habit colors */
+  --c1: #cfe5ff; --c2: #ffd9d9; --c3: #fff0b8; --c4: #d9f2c9; --c5: #e6dcff; --c6: #ffe2c7; --c7: #c9f0ea; --c8: #f7d6ee;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 16px/1.4 -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+input, select { font: inherit; color: inherit; }
+
+.screen {
+  min-height: 100dvh;
+  padding: calc(var(--safe-t) + 14px) 16px calc(var(--tabbar-h) + var(--safe-b) + 96px);
+  max-width: 560px; margin: 0 auto;
+}
+
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; justify-content: center; gap: 4px;
+  padding: 6px 12px calc(6px + var(--safe-b));
+  background: rgba(246, 248, 242, 0.92); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+}
+.tab { flex: 1; max-width: 160px; height: 44px; border-radius: 14px; color: var(--muted); font-weight: 600; }
+.tab[aria-current='page'] { background: var(--card); color: var(--green-ink); box-shadow: 0 1px 0 var(--line); }
+
+.banner {
+  margin: 0 0 12px; padding: 10px 14px; border-radius: 14px;
+  background: #fff3cf; color: #6b5415; font-size: 14px;
+}
+.banner.error { background: #fde4e0; color: #8a3a30; }
+
+h1 { margin: 4px 0 12px; font-size: 22px; }
+h2 { margin: 18px 0 8px; font-size: 16px; color: var(--muted); font-weight: 600; }
+.muted { color: var(--muted); font-size: 14px; }
+.card { background: var(--card); border-radius: var(--radius); padding: 14px; box-shadow: 0 1px 0 var(--line); }
+.btn { padding: 10px 14px; border-radius: 12px; background: var(--card); box-shadow: 0 1px 0 var(--line); font-weight: 600; }
+.btn.primary { background: var(--green); color: #173a26; }
+.btn.danger { color: var(--danger); }
