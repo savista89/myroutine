@@ -12,7 +12,7 @@ export function openHabitForm(app, habitId) {
   const existing = habitId ? app.state.habits.find((x) => x.id === habitId) : null;
   const groups = [...app.state.groups].sort((a, b) => a.order - b.order);
   const f = existing ? structuredClone(existing) : {
-    name: '', emoji: '🙂', color: PALETTE[0], groupId: groups[0].id, trigger: '',
+    name: '', emoji: '🙂', color: PALETTE[0], groupId: groups[0].id, trigger: '', time: '',
     type: 'check', target: 8, unit: '', days: [0, 1, 2, 3, 4, 5, 6],
   };
   const original = existing ? { type: existing.type, target: existing.target } : null;
@@ -45,6 +45,11 @@ export function openHabitForm(app, habitId) {
             groups.map((g) => h('option', { value: g.id, selected: g.id === f.groupId }, g.name)))),
         h('label', { class: 'lbl' }, '트리거 (선택, 예: 일어나자마자)',
           h('input', { class: 'field', value: f.trigger, maxlength: '20', oninput: (e) => { f.trigger = e.target.value; } })),
+        h('div', { class: 'fieldset' }, h('span', { class: 'lbl' }, '알림 시간 (선택, 캘린더 알람용)'),
+          h('div', { class: 'timerow' },
+            h('input', { class: 'field', type: 'time', value: f.time ?? '', 'aria-label': '알림 시간',
+              oninput: (e) => { f.time = e.target.value; } }),
+            h('button', { type: 'button', class: 'btn', onclick: () => { f.time = ''; draw(); } }, '지우기'))),
         h('div', { class: 'fieldset' }, h('span', { class: 'lbl' }, '기록 방식'),
           h('div', { class: 'chips' }, TYPE_CHIPS.map(([t, l]) => chip(l, f.type === t, () => { f.type = t; draw(); })))),
         f.type === 'count' ? h('label', { class: 'lbl' }, '목표 횟수',
@@ -74,7 +79,7 @@ export function openHabitForm(app, habitId) {
 
     function submit() {
       const fields = {
-        name: f.name, emoji: f.emoji, color: f.color, groupId: f.groupId, trigger: f.trigger.trim(),
+        name: f.name, emoji: f.emoji, color: f.color, groupId: f.groupId, trigger: f.trigger.trim(), time: f.time ?? '',
         type: f.type, target: f.type === 'count' ? f.target : null, unit: f.type === 'number' ? f.unit.trim() : '',
         days: [...f.days].sort(),
       };

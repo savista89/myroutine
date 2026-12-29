@@ -393,3 +393,10 @@ input, select, textarea, .field { font-size: 16px; }
 .mbar i { display: block; height: 100%; border-radius: 99px; }
 .card + .card { margin-top: 10px; }
 .card > h2 { margin-bottom: 4px; }
+
+/* alarm time field + calendar card */
+.timerow { display: flex; gap: 8px; align-items: center; }
+.timerow .field { flex: 1; margin: 4px 0; min-width: 0; }
+.timerow .btn { padding: 10px 12px; }
+.card .small { font-size: calc(11px + 1pt); margin-top: 8px; line-height: 1.5; }
+.card .btn[disabled] { opacity: 0.4; }

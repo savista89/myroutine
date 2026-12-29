@@ -1,4 +1,4 @@
-import { validateState } from './validate.js';
+import { validateState, isValidTime } from './validate.js';
 
 export const STORAGE_KEY = 'myroutine:v1';
 
@@ -52,6 +52,7 @@ function checkHabitFields(state, h) {
     throw new Error('요일을 하나 이상 고르세요.');
   }
   if (!state.groups.some((g) => g.id === h.groupId)) throw new Error('시간대 그룹이 없어요.');
+  if (!isValidTime(h.time ?? '')) throw new Error('알림 시간은 07:30처럼 입력하세요.');
 }
 
 const findHabit = (state, id) => {
@@ -68,6 +69,7 @@ export function addHabit(state, input, today, id) {
     color: input.color ?? '',
     groupId: input.groupId,
     trigger: input.trigger ?? '',
+    time: input.time ?? '',
     type: input.type,
     target: input.type === 'count' ? input.target : null,
     unit: input.unit ?? '',

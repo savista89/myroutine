@@ -2,6 +2,7 @@ import { h, openConfirm, download } from './dom.js';
 import { dayStats, dayColor } from '../logic.js';
 import { STORAGE_KEY, setThreshold, addGroup, renameGroup, moveGroup, deleteGroup } from '../store.js';
 import { exportJson, exportFileName, parseImport } from '../backup.js';
+import { buildIcs, icsFileName } from '../ics.js';
 
 const newId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`);
 
@@ -97,7 +98,34 @@ function backupSection(app) {
     file, msg);
 }
 
+function calendarSection(app) {
+  const msg = h('p', { class: 'muted', role: 'status' });
+  const { count } = buildIcs(app.state, new Date());
+  return h('section', { class: 'card' },
+    h('h2', {}, '캘린더 알람'),
+    h('p', { class: 'muted' }, count
+      ? `알림 시간을 정한 습관 ${count}개를 캘린더에 반복 일정과 알람으로 보내요.`
+      : '습관을 눌러 "알림 시간"을 정하면 여기서 캘린더로 보낼 수 있어요.'),
+    h('button', {
+      class: 'btn primary', disabled: count === 0,
+      onclick: async () => {
+        const out = buildIcs(app.state, new Date());
+        const name = icsFileName(app.today);
+        const file = new File([out.text], name, { type: 'text/calendar' });
+        msg.textContent = '';
+        try {
+          if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+          else download(name, out.text, 'text/calendar');
+        } catch (x) {
+          if (x?.name !== 'AbortError') msg.textContent = '내보내기에 실패했어요. 다시 시도해 주세요.';
+        }
+      },
+    }, '캘린더로 내보내기'),
+    h('p', { class: 'muted small' }, '열린 화면에서 "모두 추가"를 누르세요. 습관을 고친 뒤 다시 보내면 같은 일정이 갱신돼요. 지운 습관의 일정은 캘린더에서 직접 지워야 해요.'),
+    msg);
+}
+
 export function render(root, app) {
   root.append(h('h1', {}, '설정'), thresholdSection(app), h('div', { class: 'gap' }), groupsSection(app),
-    h('div', { class: 'gap' }), backupSection(app));
+    h('div', { class: 'gap' }), calendarSection(app), h('div', { class: 'gap' }), backupSection(app));
 }

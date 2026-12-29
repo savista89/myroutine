@@ -1,6 +1,9 @@
 // One structural check shared by load() and parseImport(): anything that passes can be rendered without throwing.
 const TYPES = ['check', 'number', 'count'];
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export const isValidTime = (t) => t === '' || (typeof t === 'string' && TIME_RE.test(t));
 
 export function isRealDate(s) {
   const m = typeof s === 'string' && DATE_RE.exec(s);
@@ -56,6 +59,8 @@ export function validateState(input) {
       h[k] ??= '';
       if (typeof h[k] !== 'string') bad('습관 정보가 올바르지 않아요.');
     }
+    h.time ??= '';
+    if (!isValidTime(h.time)) bad('알림 시간이 올바르지 않아요.');
     if (h.type !== 'count') h.target = null;
     if (typeof h.order !== 'number') h.order = 0;
   }
