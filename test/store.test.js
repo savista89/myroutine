@@ -43,10 +43,10 @@ test('save then load round-trips', () => {
 
 test('corrupt storage keeps the original and starts empty', () => {
   const st = mem({ [STORAGE_KEY]: '{bad' });
-  const r = load(st);
+  const r = load(st, 5);
   assert.equal(r.loadError, 'corrupt');
   assert.deepEqual(r.state, defaultState());
-  assert.equal(st.m.get(`${STORAGE_KEY}:corrupt`), '{bad');
+  assert.equal(st.m.get(`${STORAGE_KEY}:corrupt:5`), '{bad');
   assert.equal(st.m.get(STORAGE_KEY), '{bad');
 });
 

@@ -125,3 +125,8 @@ h2 { margin: 18px 0 8px; font-size: 16px; color: var(--muted); font-weight: 600;
 .grow .field { margin: 4px 0; flex: 1; }
 .grow .btn { padding: 10px 12px; }
 .grow .btn[disabled] { opacity: 0.35; }
+
+.weekrow { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px; }
+.weekrow .btn { padding: 8px 10px; }
+.weekrow .btn[disabled] { opacity: 0.3; }
+.weekrow .weekstrip { margin: 4px 0 14px; }

@@ -1,8 +1,7 @@
 import { h, openSheet, colorOf } from './dom.js';
 import { dayStats, dayColor, streak, isScheduled, isDone } from '../logic.js';
-import { weekStartOf, weekDates, dayOfWeek } from '../dates.js';
+import { weekStartOf, weekDates, dayOfWeek, addDays } from '../dates.js';
 import { setLog, bumpCount, clearLog } from '../store.js';
-import { backupReminder } from '../backup.js';
 import { openHabitForm } from './habit-form.js';
 
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
@@ -10,16 +9,6 @@ const label = (date) => {
   const [, m, d] = date.split('-').map(Number);
   return `${m}월 ${d}일`;
 };
-
-function banners(app) {
-  const out = [];
-  if (app.saveError) out.push(h('div', { class: 'banner error' }, '저장에 실패했어요. 설정에서 백업을 받아두세요.'));
-  if (app.loadError === 'corrupt') out.push(h('div', { class: 'banner error' }, '저장된 데이터를 읽지 못했어요. 원본은 보관돼 있어요.'));
-  if (backupReminder(app.state, new Date().toISOString())) {
-    out.push(h('div', { class: 'banner' }, '백업한 지 오래됐어요. 설정에서 내보내기를 해두세요.'));
-  }
-  return out;
-}
 
 function weekStrip(app) {
   const { state, today, selectedDate } = app;
@@ -34,7 +23,13 @@ function weekStrip(app) {
       onclick: () => app.selectDate(date),
     }, h('span', { class: 'dow' }, dow), h('span', { class: `dot ${color ?? 'none'}` }, String(d)));
   });
-  return h('div', { class: 'weekstrip' }, days);
+  const thisWeek = weekStartOf(selectedDate);
+  const earliest = state.habits.reduce((m, x) => (x.createdAt < m ? x.createdAt : m), today);
+  const go = (delta) => app.selectDate(delta > 0 && addDays(selectedDate, 7) > today ? today : addDays(selectedDate, delta * 7));
+  return h('div', { class: 'weekrow' },
+    h('button', { class: 'btn', 'aria-label': '이전 주', disabled: thisWeek <= weekStartOf(earliest), onclick: () => go(-1) }, '◀'),
+    h('div', { class: 'weekstrip' }, days),
+    h('button', { class: 'btn', 'aria-label': '다음 주', disabled: thisWeek >= weekStartOf(today), onclick: () => go(1) }, '▶'));
 }
 
 function numberSheet(app, habit, date, current) {
@@ -117,7 +112,6 @@ export function render(root, app) {
   const cards = groups.map((g) => groupCard(app, g, selectedDate)).filter(Boolean);
   const active = state.habits.filter((x) => x.archivedAt === null);
   root.append(...[
-    ...banners(app),
     h('div', { class: 'topbar' },
       h('h1', {}, selectedDate === today ? '오늘' : label(selectedDate)),
       h('span', { class: 'streak' }, `🔥 ${n}일 연속`)),

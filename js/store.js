@@ -1,3 +1,5 @@
+import { validateState } from './validate.js';
+
 export const STORAGE_KEY = 'myroutine:v1';
 
 const TYPES = ['check', 'number', 'count'];
@@ -16,21 +18,16 @@ export function defaultState() {
   };
 }
 
-function looksLikeState(s) {
-  return s && typeof s === 'object' && s.version === 1
-    && Array.isArray(s.groups) && Array.isArray(s.habits)
-    && s.logs && typeof s.logs === 'object' && s.settings && typeof s.settings === 'object';
-}
-
-export function load(storage) {
+export function load(storage, nowMs = Date.now()) {
   const raw = storage.getItem(STORAGE_KEY);
-  if (raw === null) return { state: defaultState(), loadError: null };
+  if (raw === null) return { state: defaultState(), loadError: null, preserved: true };
   try {
-    const parsed = JSON.parse(raw);
-    if (looksLikeState(parsed)) return { state: parsed, loadError: null };
+    return { state: validateState(JSON.parse(raw)), loadError: null, preserved: true };
   } catch { /* fall through to corrupt */ }
-  try { storage.setItem(`${STORAGE_KEY}:corrupt`, raw); } catch { /* keep going */ }
-  return { state: defaultState(), loadError: 'corrupt' };
+  // Each corruption gets its own key so a later one can't overwrite the first copy.
+  let preserved = true;
+  try { storage.setItem(`${STORAGE_KEY}:corrupt:${nowMs}`, raw); } catch { preserved = false; }
+  return { state: defaultState(), loadError: 'corrupt', preserved, raw };
 }
 
 export function save(storage, state) {

@@ -1,18 +1,9 @@
-import { h, openConfirm } from './dom.js';
+import { h, openConfirm, download } from './dom.js';
 import { dayStats, dayColor } from '../logic.js';
-import { setThreshold, addGroup, renameGroup, moveGroup, deleteGroup } from '../store.js';
+import { STORAGE_KEY, setThreshold, addGroup, renameGroup, moveGroup, deleteGroup } from '../store.js';
 import { exportJson, exportFileName, parseImport } from '../backup.js';
 
 const newId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`);
-
-function download(name, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const a = h('a', { href: url, download: name });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 function backupAge(lastBackupAt) {
   if (!lastBackupAt) return '아직 없음';
@@ -74,7 +65,12 @@ function backupSection(app) {
     let parsed;
     try { parsed = parseImport(await f.text()); } catch (x) { msg.textContent = x.message; return; }
     if (!(await openConfirm('현재 데이터를 모두 덮어써요. 덮어쓰기 전에 지금 데이터를 파일로 먼저 저장해 둘게요.', '덮어쓰기'))) return;
-    download(`myroutine-before-import-${app.today}.json`, JSON.stringify(app.state, null, 2));
+    const before = JSON.stringify(app.state, null, 2);
+    try { app.storage.setItem(`${STORAGE_KEY}:before-import`, before); } catch {
+      msg.textContent = '현재 데이터를 따로 보관하지 못해서 불러오기를 멈췄어요.';
+      return;
+    }
+    download(`myroutine-before-import-${app.today}.json`, before);
     app.dispatch(() => parsed);
   });
   return h('section', { class: 'card' },
@@ -84,9 +80,17 @@ function backupSection(app) {
       h('button', { class: 'btn', onclick: () => file.click() }, '불러오기'),
       h('button', {
         class: 'btn primary',
-        onclick: () => {
+        onclick: async () => {
           const out = exportJson(app.state, new Date().toISOString());
-          download(exportFileName(app.today), out.text);
+          const name = exportFileName(app.today);
+          const file = new File([out.text], name, { type: 'application/json' });
+          try {
+            if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+            else download(name, out.text);
+          } catch (x) {
+            if (x?.name !== 'AbortError') msg.textContent = '내보내기에 실패했어요. 다시 시도해 주세요.';
+            return; // cancelled or failed: don't pretend a backup exists
+          }
           app.dispatch(() => out.state);
         },
       }, '내보내기')),

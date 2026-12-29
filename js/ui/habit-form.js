@@ -66,7 +66,7 @@ export function openHabitForm(app, habitId) {
     }
 
     async function archive() {
-      if (!(await openConfirm('보관하면 오늘 화면에서 사라져요. 지난 기록과 통계는 그대로 남아요.', '보관'))) return;
+      if (!(await openConfirm('보관하면 오늘 화면에서 사라지고 다시 꺼낼 수 없어요. 지난 기록과 통계는 그대로 남아요.', '보관'))) return;
       app.dispatch((s) => archiveHabit(s, existing.id, app.today));
       close();
     }
