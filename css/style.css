@@ -104,3 +104,14 @@ h2 { margin: 18px 0 8px; font-size: 16px; color: var(--muted); font-weight: 600;
 .swatch[aria-pressed='true'] { border-color: var(--green-ink); }
 .form-error { color: var(--danger); font-size: 14px; min-height: 20px; }
 .habit.no-trigger { grid-template-columns: 1fr auto; }
+
+/* stats */
+.weeknav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 14px; }
+.weeknav .btn[disabled] { opacity: 0.4; }
+.sgrid { display: grid; grid-template-columns: minmax(70px, 1.4fr) repeat(7, 1fr) minmax(58px, auto); gap: 4px; align-items: center; padding: 5px 0; }
+.sgrid.head { font-size: 12px; text-align: center; }
+.sname { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scell { height: 26px; border-radius: 8px; }
+.scell.miss { background: var(--gray); }
+.scell.off { background: transparent; border: 1px dashed var(--line); }
+.srate { text-align: right; font-size: 13px; font-weight: 700; }
