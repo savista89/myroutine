@@ -3,6 +3,9 @@ import { dayStats, dayColor } from '../logic.js';
 import { STORAGE_KEY, setThreshold, addGroup, renameGroup, moveGroup, deleteGroup } from '../store.js';
 import { exportJson, exportFileName, parseImport } from '../backup.js';
 import { buildIcs, icsFileName } from '../ics.js';
+import { findBackup, uploadBackup, downloadBackup } from '../drive.js';
+import { requestToken, loadGoogle } from '../google-auth.js';
+import { GOOGLE_CLIENT_ID } from '../config.js';
 
 const newId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`);
 
@@ -55,6 +58,62 @@ function groupsSection(app) {
     err);
 }
 
+// Replaces all data with `parsed` after confirmation, keeping a copy of the current data first.
+// Returns true when the data was replaced.
+async function overwriteWith(app, parsed, msg) {
+  if (!(await openConfirm('현재 데이터를 모두 덮어써요. 덮어쓰기 전에 지금 데이터를 파일로 먼저 저장해 둘게요.', '덮어쓰기'))) return false;
+  const before = JSON.stringify(app.state, null, 2);
+  try { app.storage.setItem(`${STORAGE_KEY}:before-import`, before); } catch {
+    msg.textContent = '현재 데이터를 따로 보관하지 못해서 불러오기를 멈췄어요.';
+    return false;
+  }
+  download(`myroutine-before-import-${app.today}.json`, before);
+  app.dispatch(() => parsed);
+  return true;
+}
+
+// A successful backup or restore redraws the whole screen, which would wipe a message set on the old
+// element, so the note is carried over to the freshly drawn card.
+let driveNote = '';
+
+function driveSection(app) {
+  const msg = h('p', { class: 'muted', role: 'status' }, driveNote);
+  driveNote = '';
+  const ready = Boolean(GOOGLE_CLIENT_ID);
+  if (ready) loadGoogle().catch(() => {}); // preload so the sign-in popup can open straight from the tap
+  const buttons = [];
+  const busy = (on) => buttons.forEach((b) => { b.disabled = on || !ready; });
+  const run = (work) => async () => {
+    msg.textContent = '';
+    const tokenPromise = requestToken({ clientId: GOOGLE_CLIENT_ID }); // started inside the tap, before any await
+    busy(true);
+    try { await work(await tokenPromise); } catch (x) { msg.textContent = x.message; } finally { busy(false); }
+  };
+  const net = (u, i) => fetch(u, i);
+  const backup = h('button', { class: 'btn primary', disabled: !ready, onclick: run(async (token) => {
+    const out = exportJson(app.state, new Date().toISOString());
+    await uploadBackup(net, token, out.text);
+    driveNote = '드라이브에 백업했어요.';
+    app.dispatch(() => out.state); // stamps "last backup" and redraws
+  }) }, '드라이브에 백업');
+  const restore = h('button', { class: 'btn', disabled: !ready, onclick: run(async (token) => {
+    const found = await findBackup(net, token);
+    if (!found) { msg.textContent = '드라이브에 백업 파일이 아직 없어요. 먼저 백업해 주세요.'; return; }
+    const parsed = parseImport(await downloadBackup(net, token, found.id));
+    driveNote = '드라이브에서 복원했어요.';
+    if (!(await overwriteWith(app, parsed, msg))) driveNote = '';
+  }) }, '드라이브에서 복원');
+  buttons.push(backup, restore);
+  return h('section', { class: 'card' },
+    h('h2', {}, '구글 드라이브 백업'),
+    h('p', { class: 'muted' }, ready
+      ? '내 드라이브에 "행복한 하루 백업.json" 파일 하나로 저장해요. 누를 때마다 같은 파일을 덮어써요.'
+      : '아직 연결 설정이 안 됐어요. README의 "구글 드라이브 백업" 순서대로 설정하면 쓸 수 있어요.'),
+    h('div', { class: 'row-actions' }, restore, backup),
+    h('p', { class: 'muted small' }, '이 앱이 만든 파일만 볼 수 있는 권한만 써요. 한 시간쯤 지나면 로그인 창이 다시 떠요.'),
+    msg);
+}
+
 function backupSection(app) {
   const msg = h('div', { class: 'form-error', role: 'alert' });
   const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
@@ -65,14 +124,7 @@ function backupSection(app) {
     msg.textContent = '';
     let parsed;
     try { parsed = parseImport(await f.text()); } catch (x) { msg.textContent = x.message; return; }
-    if (!(await openConfirm('현재 데이터를 모두 덮어써요. 덮어쓰기 전에 지금 데이터를 파일로 먼저 저장해 둘게요.', '덮어쓰기'))) return;
-    const before = JSON.stringify(app.state, null, 2);
-    try { app.storage.setItem(`${STORAGE_KEY}:before-import`, before); } catch {
-      msg.textContent = '현재 데이터를 따로 보관하지 못해서 불러오기를 멈췄어요.';
-      return;
-    }
-    download(`myroutine-before-import-${app.today}.json`, before);
-    app.dispatch(() => parsed);
+    await overwriteWith(app, parsed, msg);
   });
   return h('section', { class: 'card' },
     h('h2', {}, '백업'),
@@ -127,5 +179,5 @@ function calendarSection(app) {
 
 export function render(root, app) {
   root.append(h('h1', {}, '설정'), thresholdSection(app), h('div', { class: 'gap' }), groupsSection(app),
-    h('div', { class: 'gap' }), calendarSection(app), h('div', { class: 'gap' }), backupSection(app));
+    h('div', { class: 'gap' }), calendarSection(app), h('div', { class: 'gap' }), driveSection(app), h('div', { class: 'gap' }), backupSection(app));
 }
