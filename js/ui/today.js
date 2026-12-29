@@ -103,7 +103,10 @@ function groupCard(app, group, date) {
   const doneCount = habits.filter((x) => isDone(x, app.state.logs[date]?.[x.id])).length;
   return h('section', { class: 'card group' },
     h('header', {}, h('strong', {}, group.name), h('span', { class: 'muted' }, `${doneCount}/${habits.length}`)),
-    habits.map((habit) => h('div', { class: 'habit', style: `--tint:${colorOf(habit.color)}` },
+    habits.map((habit) => h('div', {
+      class: `habit${isDone(habit, app.state.logs[date]?.[habit.id]) ? ' done' : ''}`,
+      style: `--tint:${colorOf(habit.color)}`,
+    },
       h('span', { class: 'icon', 'aria-hidden': 'true' }, habit.emoji),
       h('div', { class: 'text' },
         h('button', { class: 'name', onclick: () => openHabitForm(app, habit.id) }, habit.name),

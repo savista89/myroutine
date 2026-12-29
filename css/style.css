@@ -344,3 +344,9 @@ h2 { font-size: 15px; }
 .fieldset legend, .lbl { font-size: 12px; margin-bottom: 4px; }
 .banner { padding: 7px 10px; font-size: 12px; margin-bottom: 8px; border-radius: 10px; }
 .empty { padding: 16px 10px; }
+
+/* a finished habit tints its whole row */
+.habit { transition: background-color 0.25s ease; }
+.habit.done { background: var(--tint); }
+.habit.done .trigger { color: rgba(0, 0, 0, 0.5); }
+@media (prefers-reduced-motion: reduce) { .habit { transition: none; } }
