@@ -221,3 +221,63 @@ h2 { color: var(--ink); font-size: 18px; }
   100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 260px)) rotate(var(--r)); }
 }
 @media (prefers-reduced-motion: reduce) { .streak.pop { animation: none; } .progress i { transition: none; } }
+
+/* compact pass: everything one step smaller */
+:root { --radius: 20px; --tabbar-h: 54px; }
+body { font-size: 15px; }
+.screen { padding-left: 14px; padding-right: 14px; padding-top: calc(var(--safe-t) + 10px); }
+h1 { font-size: 24px; }
+h2 { font-size: 16px; }
+.topbar { margin: 2px 2px 10px; }
+.topbar .sub { font-size: 14px; margin-top: 2px; }
+.progress { margin-top: 8px; width: 120px; height: 5px; }
+.streak { padding: 6px 11px; font-size: 13px; }
+
+.weekrow .btn { padding: 6px 4px; }
+.weekstrip { gap: 2px; margin-bottom: 10px; }
+.day { padding: 5px 0 4px; border-radius: 14px; gap: 3px; }
+.day .dow { font-size: 11px; }
+.dot { width: 28px; height: 28px; font-size: 12px; }
+.day::after { width: 4px; height: 4px; }
+
+.group { padding: 10px 10px 4px; margin-bottom: 10px; }
+.group header { font-size: 14px; padding: 0 4px 8px; }
+.habit { grid-template-columns: 36px 1fr auto; gap: 10px; padding: 8px 10px 8px 8px; border-radius: 14px; margin-bottom: 6px; }
+.habit .icon { width: 36px; height: 36px; font-size: 18px; }
+.habit .name { font-size: 15px; }
+.habit .trigger { font-size: 11px; }
+.cell { min-width: 36px; height: 36px; border-radius: 11px; font-size: 15px; }
+.cell.wide { padding: 0 10px; font-size: 13px; }
+.cell.check { width: 36px; }
+
+.fab { width: 48px; height: 48px; font-size: 26px; right: 16px; bottom: calc(var(--tabbar-h) + var(--safe-b) + 14px); }
+
+.tabbar { padding: 6px 28px calc(6px + var(--safe-b)); border-radius: 22px 22px 0 0; }
+.tab { height: 42px; }
+.tab svg { width: 22px; height: 22px; }
+.tab[aria-current='page']::after { width: 5px; height: 5px; margin-left: -2.5px; }
+
+.card { padding: 14px; }
+.btn { padding: 9px 13px; font-size: 14px; border-radius: 13px; }
+.row-actions .btn.primary { min-height: 44px; }
+.weeknav { font-size: 13px; }
+.stats-row { gap: 6px; margin-bottom: 10px; }
+.stat { padding: 9px 12px; border-radius: 14px; }
+.stat strong { font-size: 17px; }
+.sgrid { padding: 3px 0; }
+.scell { height: 22px; border-radius: 7px; }
+.sname { font-size: 12px; }
+.srate { font-size: 12px; }
+
+.sheet { padding: 14px 14px calc(14px + var(--safe-b)); border-radius: 22px 22px 0 0; }
+.sheet h1 { font-size: 20px; margin-bottom: 8px; }
+.field { padding: 10px 12px; border-radius: 13px; margin: 4px 0 10px; }
+.chip { min-width: 34px; height: 34px; border-radius: 11px; padding: 0 8px; font-size: 14px; }
+.swatch { width: 30px; height: 30px; }
+.fieldset { margin-bottom: 10px; }
+.banner { padding: 8px 12px; font-size: 13px; border-radius: 12px; margin-bottom: 10px; }
+.grow .field { margin: 3px 0; }
+.empty { padding: 20px 12px; }
+/* keep the visible size small but the touch target at 44px */
+.cell { position: relative; }
+.cell::after { content: ''; position: absolute; inset: -4px; }

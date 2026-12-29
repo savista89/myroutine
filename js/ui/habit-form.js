@@ -25,7 +25,8 @@ export function openHabitForm(app, habitId) {
 
     function draw() {
       const warn = original && (f.type !== original.type || (f.type === 'count' && f.target !== original.target));
-      box.replaceChildren(
+      // replaceChildren turns a null argument into the text "null", so drop the empty slots first.
+      box.replaceChildren(...[
         h('h1', {}, existing ? '습관 편집' : '습관 추가'),
         h('label', { class: 'lbl' }, '이름',
           h('input', { class: 'field', value: f.name, maxlength: '40', oninput: (e) => { f.name = e.target.value; } })),
@@ -62,7 +63,7 @@ export function openHabitForm(app, habitId) {
           existing ? h('button', { type: 'button', class: 'btn danger', onclick: archive }, '보관') : null,
           h('button', { type: 'button', class: 'btn', onclick: close }, '취소'),
           h('button', { type: 'button', class: 'btn primary', onclick: submit }, '저장')),
-      );
+      ].filter(Boolean));
     }
 
     async function archive() {
