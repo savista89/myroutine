@@ -281,3 +281,59 @@ h2 { font-size: 16px; }
 /* keep the visible size small but the touch target at 44px */
 .cell { position: relative; }
 .cell::after { content: ''; position: absolute; inset: -4px; }
+
+/* compact pass 2 */
+:root { --radius: 18px; --tabbar-h: 50px; }
+body { font-size: 14px; }
+.screen { padding-left: 12px; padding-right: 12px; padding-top: calc(var(--safe-t) + 8px); }
+h1 { font-size: 22px; }
+h2 { font-size: 15px; }
+.topbar { margin: 0 2px 8px; }
+.topbar .sub { font-size: 13px; margin-top: 1px; }
+.progress { margin-top: 6px; width: 100px; height: 4px; }
+.streak { padding: 5px 10px; font-size: 12px; }
+
+.weekstrip { margin-bottom: 8px; }
+.day { padding: 4px 0 3px; border-radius: 12px; gap: 2px; }
+.day .dow { font-size: 10px; }
+.dot { width: 25px; height: 25px; font-size: 11px; }
+.day::after { width: 3px; height: 3px; }
+
+.group { padding: 8px 8px 2px; margin-bottom: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07); }
+.group header { font-size: 13px; padding: 0 4px 6px; }
+.habit { grid-template-columns: 30px 1fr auto; gap: 8px; padding: 6px 8px 6px 6px; border-radius: 12px; margin-bottom: 5px; }
+.habit .icon { width: 30px; height: 30px; font-size: 15px; box-shadow: none; }
+.habit .name { font-size: 14px; }
+.habit .trigger { font-size: 11px; }
+.cell { min-width: 30px; height: 30px; border-radius: 9px; font-size: 13px; }
+.cell.wide { padding: 0 8px; font-size: 12px; }
+.cell.check { width: 30px; box-shadow: inset 0 0 0 2px var(--tint); }
+.cell::after { inset: -7px; }
+
+.fab { width: 42px; height: 42px; font-size: 23px; right: 14px; bottom: calc(var(--tabbar-h) + var(--safe-b) + 12px); }
+
+.tabbar { padding: 4px 28px calc(4px + var(--safe-b)); border-radius: 18px 18px 0 0; }
+.tab { height: 40px; }
+.tab svg { width: 20px; height: 20px; }
+.tab[aria-current='page']::after { width: 4px; height: 4px; margin-left: -2px; bottom: 1px; }
+
+.card { padding: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07); }
+.btn { padding: 7px 11px; font-size: 13px; border-radius: 11px; }
+.row-actions .btn.primary { min-height: 40px; }
+.weeknav { font-size: 12px; margin-bottom: 8px; }
+.stat { padding: 7px 10px; border-radius: 12px; }
+.stat .muted { font-size: 11px; }
+.stat strong { font-size: 15px; }
+.scell { height: 19px; border-radius: 6px; }
+.sname { font-size: 11px; }
+.srate { font-size: 11px; }
+.srate small { font-size: 10px; }
+
+.sheet { padding: 12px 12px calc(12px + var(--safe-b)); border-radius: 18px 18px 0 0; }
+.sheet h1 { font-size: 18px; }
+.field { padding: 8px 10px; border-radius: 11px; margin: 3px 0 8px; }
+.chip { min-width: 30px; height: 30px; border-radius: 9px; font-size: 13px; padding: 0 7px; }
+.swatch { width: 26px; height: 26px; }
+.fieldset legend, .lbl { font-size: 12px; margin-bottom: 4px; }
+.banner { padding: 7px 10px; font-size: 12px; margin-bottom: 8px; border-radius: 10px; }
+.empty { padding: 16px 10px; }
