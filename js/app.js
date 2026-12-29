@@ -2,7 +2,7 @@ import { load, save } from './store.js';
 import { backupReminder } from './backup.js';
 import { h, download, burst } from './ui/dom.js';
 import { dayStats, dayColor } from './logic.js';
-import { toDateStr, isNewDay, weekStartOf } from './dates.js';
+import { toDateStr, isNewDay, weekStartOf, monthStartOf } from './dates.js';
 import { render as renderToday } from './ui/today.js';
 import { render as renderStats } from './ui/stats.js';
 import { render as renderSettings } from './ui/settings.js';
@@ -114,6 +114,7 @@ function checkNewDay() {
   if (!isNewDay(app.today, now)) return;
   const followToday = app.selectedDate === app.today;
   if (app.statsWeek === weekStartOf(app.today)) app.statsWeek = null;
+  if (app.statsMonth === monthStartOf(app.today)) app.statsMonth = null;
   app.today = toDateStr(now);
   if (followToday) app.selectedDate = app.today;
   app.refresh();

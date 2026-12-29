@@ -1,4 +1,4 @@
-import { dayOfWeek, addDays } from './dates.js';
+import { dayOfWeek, addDays, monthDates } from './dates.js';
 
 export function isScheduled(habit, date) {
   if (date < habit.createdAt) return false;
@@ -70,4 +70,33 @@ export function habitStats(state, habit, dates) {
     if (isDone(habit, valueOf(state, d, habit))) done++;
   }
   return { scheduled, done, rate: scheduled ? done / scheduled : null };
+}
+
+// Calendar colors for every day of the month plus per-habit and overall totals.
+// Days after `today` get no color and are left out of every count.
+export function monthSummary(state, monthStart, today) {
+  const threshold = state.settings.greenThreshold;
+  const all = monthDates(monthStart);
+  const days = all.map((date) => {
+    const st = dayStats(state, date);
+    return { date, ...st, color: date > today ? null : dayColor(st, threshold) };
+  });
+  const past = all.filter((d) => d <= today);
+  const habits = state.habits
+    .filter((h) => all.some((d) => isScheduled(h, d)))
+    .sort((a, b) => a.order - b.order)
+    .map((habit) => ({ habit, ...habitStats(state, habit, past) }));
+  const scheduled = habits.reduce((a, x) => a + x.scheduled, 0);
+  const done = habits.reduce((a, x) => a + x.done, 0);
+  return {
+    days,
+    habits,
+    totals: {
+      scheduled,
+      done,
+      rate: scheduled ? done / scheduled : null,
+      greenDays: days.filter((d) => d.color === 'green').length,
+      trackedDays: days.filter((d) => d.color !== null).length,
+    },
+  };
 }

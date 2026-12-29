@@ -38,3 +38,24 @@ export function isNewDay(renderedToday, now) {
 export function daysBetween(a, b) {
   return Math.round((parse(b) - parse(a)) / 86400000);
 }
+
+// Months are identified by their first day, 'YYYY-MM-01'.
+export function monthStartOf(dateStr) {
+  return `${dateStr.slice(0, 7)}-01`;
+}
+
+export function addMonths(monthStart, n) {
+  const [y, m] = monthStart.split('-').map(Number);
+  const d = new Date(y, m - 1 + n, 1, 12);
+  return toDateStr(d);
+}
+
+export function monthDates(monthStart) {
+  const next = addMonths(monthStart, 1);
+  return Array.from({ length: daysBetween(monthStart, next) }, (_, i) => addDays(monthStart, i));
+}
+
+// Empty cells before day 1 on a grid whose first column is Monday.
+export function calendarOffset(monthStart) {
+  return (dayOfWeek(monthStart) + 6) % 7;
+}
