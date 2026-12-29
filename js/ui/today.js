@@ -10,6 +10,11 @@ const label = (date) => {
   return `${m}월 ${d}일`;
 };
 
+function subtitle(state, date) {
+  const st = dayStats(state, date);
+  return st.scheduled === 0 ? '해야 할 습관이 없어요' : `${st.scheduled}개 중 ${st.done}개 완료`;
+}
+
 function weekStrip(app) {
   const { state, today, selectedDate } = app;
   const days = weekDates(weekStartOf(selectedDate)).map((date) => {
@@ -113,7 +118,9 @@ export function render(root, app) {
   const active = state.habits.filter((x) => x.archivedAt === null);
   root.append(...[
     h('div', { class: 'topbar' },
-      h('h1', {}, selectedDate === today ? '오늘' : label(selectedDate)),
+      h('div', {},
+        h('h1', {}, selectedDate === today ? '오늘' : label(selectedDate)),
+        h('p', { class: 'sub' }, subtitle(state, selectedDate))),
       h('span', { class: 'streak' }, `🔥 ${n}일 연속`)),
     weekStrip(app),
     selectedDate !== today ? h('div', { class: 'banner' },
