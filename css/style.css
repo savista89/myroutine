@@ -115,3 +115,13 @@ h2 { margin: 18px 0 8px; font-size: 16px; color: var(--muted); font-weight: 600;
 .scell.miss { background: var(--gray); }
 .scell.off { background: transparent; border: 1px dashed var(--line); }
 .srate { text-align: right; font-size: 13px; font-weight: 700; }
+
+/* settings */
+.gap { height: 12px; }
+.slider { display: flex; align-items: center; gap: 12px; }
+.slider input { flex: 1; accent-color: var(--green-ink); }
+.slider strong { min-width: 44px; text-align: right; }
+.grow { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+.grow .field { margin: 4px 0; flex: 1; }
+.grow .btn { padding: 10px 12px; }
+.grow .btn[disabled] { opacity: 0.35; }

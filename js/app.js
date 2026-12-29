@@ -63,6 +63,7 @@ for (const b of document.querySelectorAll('.tab')) {
 }
 
 app.refresh();
+navigator.storage?.persist?.().catch(() => {});
 
 let clock = () => new Date();
 function checkNewDay() {
