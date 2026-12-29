@@ -1,5 +1,5 @@
 // Bump VERSION whenever any app file changes so phones pick up the new files.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = `myroutine-${VERSION}`;
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',

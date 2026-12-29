@@ -1,4 +1,7 @@
-import { dayOfWeek, addDays, monthDates } from './dates.js';
+import { dayOfWeek, addDays, monthDates, weekStartOf, weekDates } from './dates.js';
+
+// A habit may be skipped this many times per Monday-to-Sunday week; a skipped day counts as done.
+export const WEEKLY_SKIPS = 3;
 
 export function isScheduled(habit, date) {
   if (date < habit.createdAt) return false;
@@ -7,6 +10,7 @@ export function isScheduled(habit, date) {
 }
 
 export function isDone(habit, value) {
+  if (value === 'skip') return true;
   if (habit.type === 'check') return value === true;
   if (habit.type === 'count') return typeof value === 'number' && value >= habit.target;
   return typeof value === 'number';
@@ -99,4 +103,9 @@ export function monthSummary(state, monthStart, today) {
       trackedDays: days.filter((d) => d.color !== null).length,
     },
   };
+}
+
+// How many days of the week containing `date` this habit was skipped.
+export function skipsUsed(state, habitId, date) {
+  return weekDates(weekStartOf(date)).filter((d) => state.logs[d]?.[habitId] === 'skip').length;
 }

@@ -1,4 +1,5 @@
 import { validateState, isValidTime } from './validate.js';
+import { isScheduled, skipsUsed, WEEKLY_SKIPS } from './logic.js';
 
 export const STORAGE_KEY = 'myroutine:v1';
 
@@ -110,6 +111,17 @@ export function setLog(state, date, habitId, value) {
   const s = clone(state);
   findHabit(s, habitId);
   (s.logs[date] ??= {})[habitId] = value;
+  return s;
+}
+
+export function setSkip(state, date, habitId) {
+  const habit = findHabit(state, habitId);
+  if (!isScheduled(habit, date)) throw new Error('그날은 하지 않는 습관이에요.');
+  if (state.logs[date]?.[habitId] !== 'skip' && skipsUsed(state, habitId, date) >= WEEKLY_SKIPS) {
+    throw new Error(`이번 주 건너뛰기 ${WEEKLY_SKIPS}번을 다 썼어요.`);
+  }
+  const s = clone(state);
+  (s.logs[date] ??= {})[habitId] = 'skip';
   return s;
 }
 

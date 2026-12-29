@@ -1,7 +1,7 @@
 import { h, openSheet, colorOf } from './dom.js';
-import { dayStats, dayColor, streak, isScheduled, isDone } from '../logic.js';
+import { dayStats, dayColor, streak, isScheduled, isDone, skipsUsed, WEEKLY_SKIPS } from '../logic.js';
 import { weekStartOf, weekDates, dayOfWeek, addDays } from '../dates.js';
-import { setLog, bumpCount, clearLog } from '../store.js';
+import { setLog, bumpCount, clearLog, setSkip } from '../store.js';
 import { openHabitForm } from './habit-form.js';
 
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
@@ -59,16 +59,46 @@ function numberSheet(app, habit, date, current) {
   });
 }
 
+// Opened by tapping a habit's name: skip it for the day, or edit it.
+function habitMenu(app, habit, date) {
+  openSheet((close) => {
+    const skipped = app.state.logs[date]?.[habit.id] === 'skip';
+    const used = skipsUsed(app.state, habit.id, date);
+    const exhausted = !skipped && used >= WEEKLY_SKIPS;
+    const week = weekStartOf(date) === weekStartOf(app.today) ? '이번 주' : '그 주';
+    const msg = h('p', { class: 'form-error', role: 'alert' });
+    const toggle = () => {
+      try {
+        app.dispatch((st) => (skipped ? clearLog(st, date, habit.id) : setSkip(st, date, habit.id)));
+        close();
+      } catch (e) { msg.textContent = e.message; }
+    };
+    return [
+      h('h1', {}, `${habit.emoji} ${habit.name}`),
+      h('p', { class: 'muted' }, `${week} 건너뛰기 ${used}/${WEEKLY_SKIPS}번 사용. 건너뛴 날은 완료로 계산돼요.`),
+      h('div', { class: 'menu-actions' },
+        h('button', { class: 'btn primary', disabled: exhausted, onclick: toggle },
+          skipped ? '건너뛰기 취소' : exhausted ? `${week} 건너뛰기를 다 썼어요` : date === app.today ? '오늘은 건너뛰기' : '이날은 건너뛰기'),
+        h('button', { class: 'btn', onclick: () => { close(); openHabitForm(app, habit.id); } }, '습관 편집'),
+        h('button', { class: 'btn', onclick: close }, '닫기')),
+      msg,
+    ];
+  });
+}
+
 function recordCell(app, habit, date) {
   const value = app.state.logs[date]?.[habit.id];
   const done = isDone(habit, value);
+  const skipped = value === 'skip';
   if (habit.type === 'check') {
     return h('button', {
-      class: `cell check${done ? ' done' : ''}`,
+      class: `cell check${done ? ' done' : ''}${skipped ? ' skip' : ''}`,
       'aria-pressed': String(done),
-      'aria-label': `${habit.name} 체크`,
-      onclick: () => app.dispatch((s) => (done ? clearLog(s, date, habit.id) : setLog(s, date, habit.id, true))),
-    }, done ? '✓' : '');
+      'aria-label': skipped ? `${habit.name} 건너뜀, 눌러서 완료로 바꾸기` : `${habit.name} 체크`,
+      // a skipped day was not actually done: tapping it records the real completion
+      onclick: () => app.dispatch((s) => (skipped ? setLog(s, date, habit.id, true)
+        : done ? clearLog(s, date, habit.id) : setLog(s, date, habit.id, true))),
+    }, skipped ? '⏭' : done ? '✓' : '');
   }
   if (habit.type === 'count') {
     let timer = null; let longPressed = false;
@@ -81,18 +111,18 @@ function recordCell(app, habit, date) {
     };
     const stop = () => clearTimeout(timer);
     return h('button', {
-      class: `cell wide${done ? ' done' : ''}`,
-      'aria-label': `${habit.name} 횟수`,
+      class: `cell wide${done ? ' done' : ''}${skipped ? ' skip' : ''}`,
+      'aria-label': skipped ? `${habit.name} 건너뜀` : `${habit.name} 횟수`,
       onpointerdown: start, onpointerup: stop, onpointerleave: stop, onpointercancel: stop,
       oncontextmenu: (e) => e.preventDefault(),
       onclick: () => { if (!longPressed) app.dispatch((s) => bumpCount(s, date, habit.id, 1)); },
-    }, `${typeof value === 'number' ? value : 0}/${habit.target}`);
+    }, skipped ? '⏭' : `${typeof value === 'number' ? value : 0}/${habit.target}`);
   }
   return h('button', {
-    class: `cell wide${done ? ' done' : ''}`,
-    'aria-label': `${habit.name} 값 입력`,
+    class: `cell wide${done ? ' done' : ''}${skipped ? ' skip' : ''}`,
+    'aria-label': skipped ? `${habit.name} 건너뜀, 눌러서 값 입력` : `${habit.name} 값 입력`,
     onclick: () => numberSheet(app, habit, date, value),
-  }, done ? `${value}${habit.unit ?? ''}` : '+');
+  }, skipped ? '⏭' : done ? `${value}${habit.unit ?? ''}` : '+');
 }
 
 function groupCard(app, group, date) {
@@ -109,8 +139,10 @@ function groupCard(app, group, date) {
     },
       h('span', { class: 'icon', 'aria-hidden': 'true' }, habit.emoji),
       h('div', { class: 'text' },
-        h('button', { class: 'name', onclick: () => openHabitForm(app, habit.id) }, habit.name),
-        habit.trigger ? h('span', { class: 'trigger' }, habit.trigger) : null),
+        h('button', { class: 'name', onclick: () => habitMenu(app, habit, date) }, habit.name),
+        app.state.logs[date]?.[habit.id] === 'skip'
+          ? h('span', { class: 'trigger' }, `건너뜀 · ${weekStartOf(date) === weekStartOf(app.today) ? '이번 주' : '그 주'} ${skipsUsed(app.state, habit.id, date)}/${WEEKLY_SKIPS}`)
+          : habit.trigger ? h('span', { class: 'trigger' }, habit.trigger) : null),
       recordCell(app, habit, date))));
 }
 

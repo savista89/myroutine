@@ -400,3 +400,9 @@ input, select, textarea, .field { font-size: 16px; }
 .timerow .btn { padding: 10px 12px; }
 .card .small { font-size: calc(11px + 1pt); margin-top: 8px; line-height: 1.5; }
 .card .btn[disabled] { opacity: 0.4; }
+
+/* skipping */
+.menu-actions { display: grid; gap: 8px; margin: 12px 0 4px; }
+.menu-actions .btn[disabled] { opacity: 0.5; }
+.cell.skip { font-size: 13px; }
+.habit .cell.skip { background: var(--dark); color: #fff; }

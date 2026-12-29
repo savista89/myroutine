@@ -69,7 +69,7 @@ export function validateState(input) {
   for (const [date, day] of Object.entries(s.logs)) {
     if (!isRealDate(date) || !isObj(day)) bad('기록 날짜가 올바르지 않아요.');
     for (const v of Object.values(day)) {
-      if (!(v === true || (typeof v === 'number' && Number.isFinite(v)))) bad('기록 값이 올바르지 않아요.');
+      if (!(v === true || v === 'skip' || (typeof v === 'number' && Number.isFinite(v)))) bad('기록 값이 올바르지 않아요.');
     }
   }
   return s;
