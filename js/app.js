@@ -1,6 +1,7 @@
 import { load, save } from './store.js';
 import { backupReminder } from './backup.js';
-import { h, download } from './ui/dom.js';
+import { h, download, burst } from './ui/dom.js';
+import { dayStats, dayColor } from './logic.js';
 import { toDateStr, isNewDay, weekStartOf } from './dates.js';
 import { render as renderToday } from './ui/today.js';
 import { render as renderStats } from './ui/stats.js';
@@ -69,13 +70,20 @@ export const app = {
   selectedDate: today,
   tab: 'today',
   dispatch(mutator) {
+    const greenNow = () => dayColor(dayStats(this.state, this.selectedDate), this.state.settings.greenThreshold) === 'green';
+    const wasGreen = greenNow();
     this.state = mutator(this.state);
+    const turnedGreen = this.tab === 'today' && !wasGreen && greenNow();
     if (this.saveBlocked || this.storageUnavailable) this.saveError ??= '저장할 수 없어요.';
     else {
       const r = save(this.storage, this.state);
       this.saveError = r.ok ? null : r.error;
     }
     this.refresh();
+    if (turnedGreen) {
+      document.querySelector('.streak')?.classList.add('pop');
+      burst();
+    }
   },
   selectDate(date) {
     if (date > this.today) return;

@@ -10,8 +10,7 @@ const label = (date) => {
   return `${m}월 ${d}일`;
 };
 
-function subtitle(state, date) {
-  const st = dayStats(state, date);
+function subtitle(st) {
   return st.scheduled === 0 ? '해야 할 습관이 없어요' : `${st.scheduled}개 중 ${st.done}개 완료`;
 }
 
@@ -65,7 +64,7 @@ function recordCell(app, habit, date) {
   const done = isDone(habit, value);
   if (habit.type === 'check') {
     return h('button', {
-      class: `cell${done ? ' done' : ''}`,
+      class: `cell check${done ? ' done' : ''}`,
       'aria-pressed': String(done),
       'aria-label': `${habit.name} 체크`,
       onclick: () => app.dispatch((s) => (done ? clearLog(s, date, habit.id) : setLog(s, date, habit.id, true))),
@@ -104,15 +103,18 @@ function groupCard(app, group, date) {
   const doneCount = habits.filter((x) => isDone(x, app.state.logs[date]?.[x.id])).length;
   return h('section', { class: 'card group' },
     h('header', {}, h('strong', {}, group.name), h('span', { class: 'muted' }, `${doneCount}/${habits.length}`)),
-    habits.map((habit) => h('div', { class: `habit${habit.trigger ? '' : ' no-trigger'}`, style: `--tint:${colorOf(habit.color)}` },
-      habit.trigger ? h('span', { class: 'trigger muted' }, habit.trigger) : null,
-      h('button', { class: 'name', onclick: () => openHabitForm(app, habit.id) }, `${habit.emoji} ${habit.name}`),
+    habits.map((habit) => h('div', { class: 'habit', style: `--tint:${colorOf(habit.color)}` },
+      h('span', { class: 'icon', 'aria-hidden': 'true' }, habit.emoji),
+      h('div', { class: 'text' },
+        h('button', { class: 'name', onclick: () => openHabitForm(app, habit.id) }, habit.name),
+        habit.trigger ? h('span', { class: 'trigger' }, habit.trigger) : null),
       recordCell(app, habit, date))));
 }
 
 export function render(root, app) {
   const { state, selectedDate, today } = app;
   const n = streak(state, today);
+  const stats = dayStats(state, selectedDate);
   const groups = [...state.groups].sort((a, b) => a.order - b.order);
   const cards = groups.map((g) => groupCard(app, g, selectedDate)).filter(Boolean);
   const active = state.habits.filter((x) => x.archivedAt === null);
@@ -120,7 +122,9 @@ export function render(root, app) {
     h('div', { class: 'topbar' },
       h('div', {},
         h('h1', {}, selectedDate === today ? '오늘' : label(selectedDate)),
-        h('p', { class: 'sub' }, subtitle(state, selectedDate))),
+        h('p', { class: 'sub' }, subtitle(stats)),
+        stats.scheduled ? h('div', { class: 'progress', 'aria-hidden': 'true' },
+          h('i', { style: `width:${Math.min(100, Math.round((stats.done / stats.scheduled) * 100))}%` })) : null),
       h('span', { class: 'streak' }, `🔥 ${n}일 연속`)),
     weekStrip(app),
     selectedDate !== today ? h('div', { class: 'banner' },

@@ -44,3 +44,15 @@ export function download(name, text) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+
+// Short confetti when a day turns green. Skipped for reduced-motion users.
+export function burst() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#8fd4a4', '#f4d77a', '#cfe5ff', '#ffd9d9', '#e6dcff', '#262626'];
+  const box = h('div', { class: 'burst', 'aria-hidden': 'true' }, Array.from({ length: 20 }, (_, i) => h('i', {
+    style: `--x:${Math.round((Math.random() * 2 - 1) * 160)}px;--y:${-Math.round(70 + Math.random() * 150)}px;`
+      + `--r:${Math.round(Math.random() * 540 - 270)}deg;--d:${(Math.random() * 0.2).toFixed(2)}s;background:${colors[i % colors.length]}`,
+  })));
+  document.body.append(box);
+  setTimeout(() => box.remove(), 1500);
+}
