@@ -5,7 +5,7 @@ const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './js/app.js', './js/dates.js', './js/logic.js', './js/store.js', './js/backup.js',
   './js/ui/dom.js', './js/ui/today.js', './js/ui/habit-form.js', './js/ui/stats.js', './js/ui/settings.js',
-  './icons/icon-180.png', './icons/icon-512.png',
+  './icons/icon-180.png', './icons/icon-512.png', './fonts/PretendardVariable.woff2',
 ];
 
 self.addEventListener('install', (e) => {

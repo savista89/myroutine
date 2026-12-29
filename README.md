@@ -22,3 +22,8 @@ node scripts/make-icons.mjs                # 아이콘을 다시 만들 때
 ## 고쳐서 다시 올릴 때
 
 `sw.js`의 `VERSION`을 올려야 폰이 새 파일을 받습니다. 올린 뒤 앱을 한 번 완전히 닫았다 열면 반영됩니다.
+
+## 글씨체
+
+Pretendard Variable (SIL Open Font License 1.1). 파일은 `fonts/`에 있고 라이선스 전문은 `fonts/Pretendard-OFL.txt`입니다.
+처음 설치할 때 약 2MB를 한 번 받아 오프라인 캐시에 저장합니다.
