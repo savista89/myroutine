@@ -1,8 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  toDateStr, addDays, dayOfWeek, weekStartOf, weekDates, daysBetween,
+  toDateStr, addDays, dayOfWeek, weekStartOf, weekDates, daysBetween, isNewDay,
 } from '../js/dates.js';
+
+test('isNewDay flips at local midnight', () => {
+  assert.equal(isNewDay('2026-12-29', new Date(2026, 11, 29, 23, 59)), false);
+  assert.equal(isNewDay('2026-12-29', new Date(2026, 11, 30, 0, 0)), true);
+});
 
 test('toDateStr uses the local date, not UTC', () => {
   assert.equal(toDateStr(new Date(2026, 11, 29, 0, 5)), '2026-12-29');

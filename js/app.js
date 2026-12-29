@@ -1,5 +1,5 @@
 import { load, save } from './store.js';
-import { toDateStr } from './dates.js';
+import { toDateStr, isNewDay } from './dates.js';
 import { render as renderToday } from './ui/today.js';
 import { render as renderStats } from './ui/stats.js';
 import { render as renderSettings } from './ui/settings.js';
@@ -42,6 +42,11 @@ export const app = {
     this.saveError = r.ok ? null : r.error;
     this.refresh();
   },
+  selectDate(date) {
+    if (date > this.today) return;
+    this.selectedDate = date;
+    this.refresh();
+  },
   refresh() {
     const root = document.getElementById('screen');
     for (const b of document.querySelectorAll('.tab')) {
@@ -58,6 +63,27 @@ for (const b of document.querySelectorAll('.tab')) {
 }
 
 app.refresh();
+
+let clock = () => new Date();
+function checkNewDay() {
+  const now = clock();
+  if (!isNewDay(app.today, now)) return;
+  const followToday = app.selectedDate === app.today;
+  app.today = toDateStr(now);
+  if (followToday) app.selectedDate = app.today;
+  app.refresh();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNewDay(); });
+setInterval(checkNewDay, 60000);
+
+if (location.search.includes('debug')) {
+  window.__app = app;
+  window.__setToday = (d) => {
+    const [y, m, day] = d.split('-').map(Number);
+    clock = () => new Date(y, m - 1, day, 12);
+    checkNewDay();
+  };
+}
 
 // Local dev keeps files fresh; the service worker only runs on the deployed site (or with ?sw).
 if ('serviceWorker' in navigator

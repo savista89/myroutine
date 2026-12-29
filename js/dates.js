@@ -31,6 +31,10 @@ export function weekDates(weekStart) {
   return Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 }
 
+export function isNewDay(renderedToday, now) {
+  return toDateStr(now) !== renderedToday;
+}
+
 export function daysBetween(a, b) {
   return Math.round((parse(b) - parse(a)) / 86400000);
 }

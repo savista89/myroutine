@@ -49,7 +49,8 @@ export function parseImport(text) {
 
 export function backupReminder(state, nowIso) {
   if (state.habits.length === 0) return false;
-  const last = state.settings.lastBackupAt;
-  if (!last) return true;
-  return (Date.parse(nowIso) - Date.parse(last)) / 86400000 >= REMINDER_DAYS;
+  // Never backed up: count from the oldest habit so a brand-new app doesn't nag on day one.
+  const since = state.settings.lastBackupAt
+    ?? state.habits.reduce((m, h) => (h.createdAt < m ? h.createdAt : m), state.habits[0].createdAt);
+  return (Date.parse(nowIso) - Date.parse(since)) / 86400000 >= REMINDER_DAYS;
 }

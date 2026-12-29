@@ -38,7 +38,9 @@ test('parseImport rejects files that are not valid backups', () => {
 test('backupReminder: none without habits, due after 14 days or never', () => {
   assert.equal(backupReminder(defaultState(), NOW), false);
   const s = sample();
-  assert.equal(backupReminder(s, NOW), true);
+  assert.equal(backupReminder(s, NOW), false); // never backed up, but the habit is brand new
+  s.habits[0].createdAt = '2026-12-15';
+  assert.equal(backupReminder(s, NOW), true); // never backed up, habits 14 days old
   s.settings.lastBackupAt = '2026-12-16T00:00:00.000Z';
   assert.equal(backupReminder(s, NOW), false);
   s.settings.lastBackupAt = '2026-12-15T00:00:00.000Z';
