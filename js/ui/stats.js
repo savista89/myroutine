@@ -1,9 +1,12 @@
-import { h, colorOf } from './dom.js';
+import { h, strongOf } from './dom.js';
 import { weekGrid, habitStats, streak } from '../logic.js';
 import { weekStartOf, weekDates, addDays } from '../dates.js';
 
 const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 const md = (date) => { const [, m, d] = date.split('-').map(Number); return `${m}월 ${d}일`; };
+
+// green at/above the user's threshold, amber for some progress, rose for none
+const rateClass = (rate, threshold) => (rate === null ? '' : rate * 100 >= threshold ? 'hi' : rate > 0 ? 'mid' : 'lo');
 
 export function render(root, app) {
   const { state, today } = app;
@@ -17,7 +20,7 @@ export function render(root, app) {
     const st = habitStats(state, habit, pastDates);
     return { s: a.s + st.scheduled, d: a.d + st.done };
   }, { s: 0, d: 0 });
-  const stat = (label, value) => h('div', { class: 'stat' }, h('span', { class: 'muted' }, label), h('strong', {}, value));
+  const stat = (cls, label, value) => h('div', { class: `stat ${cls}` }, h('span', { class: 'muted' }, label), h('strong', {}, value));
   const go = (delta) => { app.statsWeek = addDays(start, delta * 7); app.refresh(); };
 
   root.append(...[
@@ -27,9 +30,9 @@ export function render(root, app) {
       h('strong', {}, start === thisWeek ? `이번 주 · ${md(start)} ~ ${md(dates[6])}` : `${md(start)} ~ ${md(dates[6])}`),
       h('button', { class: 'btn', 'aria-label': '다음 주', disabled: start >= thisWeek, onclick: () => go(1) }, '▶')),
     grid.length ? h('div', { class: 'stats-row' },
-      stat('달성률', sum.s ? `${Math.round((sum.d / sum.s) * 100)}%` : '-'),
-      stat('완료', `${sum.d}회`),
-      stat('연속', `${streak(state, today)}일`)) : null,
+      stat('s1', '달성률', sum.s ? `${Math.round((sum.d / sum.s) * 100)}%` : '-'),
+      stat('s2', '완료', `${sum.d}회`),
+      stat('s3', '연속', `${streak(state, today)}일`)) : null,
     grid.length === 0
       ? h('div', { class: 'card muted empty' }, '이 주에는 기록할 습관이 없어요.')
       : h('div', { class: 'card' },
@@ -43,10 +46,10 @@ export function render(root, app) {
               return h('span', {
                 class: `scell ${shown}`, role: 'img',
                 'aria-label': `${md(c.date)} ${shown === 'done' ? '완료' : shown === 'miss' ? '미완료' : '해당 없음'}`,
-                style: shown === 'done' ? `background:${colorOf(habit.color)}` : null,
+                style: shown === 'done' ? `background:${strongOf(habit.color)}` : null,
               });
             }),
-            h('span', { class: 'srate' }, st.rate === null ? '-' : `${Math.round(st.rate * 100)}%`, h('small', { class: 'muted' }, ` ${st.done}회`)));
+            h('span', { class: `srate ${rateClass(st.rate, state.settings.greenThreshold)}` }, st.rate === null ? '-' : `${Math.round(st.rate * 100)}%`, h('small', { class: 'muted' }, ` ${st.done}회`)));
         })),
   ].filter(Boolean));
 }

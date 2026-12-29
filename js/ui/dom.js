@@ -14,6 +14,8 @@ export function h(tag, props = {}, ...kids) {
 // Habit colors are stored as 'c1'..'c8' (CSS variables) or a raw CSS color.
 export const PALETTE = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
 export const colorOf = (c) => (/^c\d$/.test(c) ? `var(--${c})` : (c || 'var(--c1)'));
+// Stronger shade of the same habit color, for marks that must stand out on white (stats grid).
+export const strongOf = (c) => (/^c\d$/.test(c) ? `var(--${c}s)` : (c || 'var(--c1s)'));
 
 export function openSheet(build) {
   const root = document.getElementById('sheet-root');

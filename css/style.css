@@ -350,3 +350,20 @@ h2 { font-size: 15px; }
 .habit.done { background: var(--tint); }
 .habit.done .trigger { color: rgba(0, 0, 0, 0.5); }
 @media (prefers-reduced-motion: reduce) { .habit { transition: none; } }
+
+/* stats: more color, text +1pt */
+:root { --c1s: #7fb6f5; --c2s: #f59a9a; --c3s: #f2cf55; --c4s: #8fd48a; --c5s: #b39cf2; --c6s: #f5b878; --c7s: #6fd3c4; --c8s: #ee9fd9; }
+.weeknav { font-size: calc(12px + 1pt); }
+.stat .muted { font-size: calc(11px + 1pt); color: rgba(0, 0, 0, 0.5); }
+.stat strong { font-size: calc(15px + 1pt); }
+.stat.s1 { background: var(--c4); } .stat.s1 strong { color: #2f6b43; }
+.stat.s2 { background: var(--c1); } .stat.s2 strong { color: #2c5f9a; }
+.stat.s3 { background: var(--c3); } .stat.s3 strong { color: #7a5d10; }
+.sgrid.head { font-size: calc(12px + 1pt); }
+.sname { font-size: calc(11px + 1pt); }
+.srate { font-size: calc(11px + 1pt); }
+.srate small { font-size: calc(10px + 1pt); }
+.srate.hi { color: #2f7a4b; }
+.srate.mid { color: #a1730a; }
+.srate.lo { color: #c4574b; }
+.scell.miss { background: #fde4e0; }
