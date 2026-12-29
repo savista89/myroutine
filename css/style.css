@@ -367,3 +367,6 @@ h2 { font-size: 15px; }
 .srate.mid { color: #a1730a; }
 .srate.lo { color: #c4574b; }
 .scell.miss { background: #fde4e0; }
+
+/* iOS Safari zooms the page when a focused field is under 16px */
+input, select, textarea, .field { font-size: 16px; }

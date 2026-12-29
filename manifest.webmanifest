@@ -1,6 +1,6 @@
 {
-  "name": "내 루틴",
-  "short_name": "내 루틴",
+  "name": "행복한 하루",
+  "short_name": "행복한 하루",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

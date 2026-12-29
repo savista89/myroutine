@@ -5,27 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="내 루틴">
+  <meta name="apple-mobile-web-app-title" content="행복한 하루">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#ffffff">
-  <title>내 루틴</title>
+  <title>행복한 하루</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" href="icons/icon-180.png">
+  <link rel="apple-touch-startup-image" href="splash/launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/launch-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/launch-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/launch-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
   <link rel="stylesheet" href="css/style.css">
   <style>
-    /* launch screen: inline so it paints before css/style.css arrives */
-    #splash { position: fixed; inset: 0; z-index: 100; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: opacity 0.35s ease; animation: splash-failsafe 0.3s ease 4s forwards; }
-    #splash img { width: 88px; height: 88px; border-radius: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12); animation: splash-in 0.5s ease both; }
-    #splash strong { font: 700 20px/1.2 'Pretendard Variable', -apple-system, 'Apple SD Gothic Neo', sans-serif; color: #262626; letter-spacing: -0.02em; animation: splash-in 0.5s ease 0.1s both; }
+    /* launch screen: inline so it paints before css/style.css arrives. The icon sits at the exact
+       screen center with the same size as splash/launch-*.png, so iOS's launch image hands over without a jump. */
+    #splash { position: fixed; inset: 0; z-index: 100; background: #fff; transition: opacity 0.35s ease; animation: splash-failsafe 0.3s ease 4s forwards; }
+    #splash img { position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px; border-radius: 22px; }
+    #splash strong { position: absolute; left: 0; right: 0; top: calc(50% + 44px + 16px); text-align: center; font: 700 20px/1.2 'Pretendard Variable', -apple-system, 'Apple SD Gothic Neo', sans-serif; color: #262626; letter-spacing: -0.02em; animation: splash-in 0.5s ease 0.1s both; }
     #splash.hide { opacity: 0; pointer-events: none; }
-    @keyframes splash-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+    @keyframes splash-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     @keyframes splash-failsafe { to { opacity: 0; visibility: hidden; } }
-    @media (prefers-reduced-motion: reduce) { #splash, #splash img, #splash strong { animation: none; transition: none; } #splash { animation: splash-failsafe 0.01s linear 4s forwards; } }
+    @media (prefers-reduced-motion: reduce) { #splash, #splash strong { animation: none; transition: none; } #splash { animation: splash-failsafe 0.01s linear 4s forwards; } }
   </style>
 </head>
 <body>
-  <div id="splash" aria-hidden="true"><img src="icons/icon-180.png" alt=""><strong>내 루틴</strong></div>
+  <div id="splash" aria-hidden="true"><img src="icons/icon-180.png" alt=""><strong>행복한 하루</strong></div>
   <main id="screen" class="screen" aria-live="polite"></main>
   <nav class="tabbar" aria-label="메뉴">
     <button class="tab" data-tab="today" aria-label="오늘" title="오늘"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
