@@ -135,3 +135,7 @@ if ('serviceWorker' in navigator
   && (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1' || location.search.includes('sw'))) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
+
+// Launch screen: stay long enough to read as intentional, then fade out and leave the DOM.
+const splash = document.getElementById('splash');
+if (splash) setTimeout(() => { splash.classList.add('hide'); setTimeout(() => splash.remove(), 400); }, 700);
